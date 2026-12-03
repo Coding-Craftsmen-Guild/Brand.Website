@@ -12,6 +12,11 @@ public static class CoreRegistrationExtensions
 {
     public static IUmbracoBuilder RegisterCore(this IUmbracoBuilder builder)
     {
+        builder.AddNotificationHandler<
+            UmbracoApplicationStartingNotification,
+            EnsureSqliteWalHandler
+        >();
+
         builder.AddNotificationAsyncHandler<
             UmbracoApplicationStartedNotification,
             EnsurePageTemplatesHandler
