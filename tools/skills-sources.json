@@ -47,7 +47,7 @@
   "lock": {
     "dotnet/skills": {
       "ref": "main",
-      "commit": "1f140e794226d096eef7096b87bb28b4269da9a1",
+      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
       "files": {
         "plugins/dotnet-template-engine/agents/template-engine.agent.md": {
           "blob": "9fcbd905c350b4863b3984a8350edb5d36e19ae2",
@@ -173,7 +173,7 @@
     },
     "wshobson/agents": {
       "ref": "main",
-      "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
       "files": {
         "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md": {
           "blob": "17c4fd0ec99c26254e58288b7219dfe44d0a20ba",
