@@ -191,7 +191,7 @@
     },
     "antfu/skills": {
       "ref": "main",
-      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "files": {
         "skills/vite/GENERATION.md": {
           "blob": "35a6a0b4b37099313450cf46a448dced09e75e96",
