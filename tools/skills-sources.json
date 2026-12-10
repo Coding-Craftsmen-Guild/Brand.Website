@@ -47,7 +47,7 @@
   "lock": {
     "dotnet/skills": {
       "ref": "main",
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
+      "commit": "486119e60351cac21adcbb4cbe8fae48b6e6d47c",
       "files": {
         "plugins/dotnet-template-engine/agents/template-engine.agent.md": {
           "blob": "9fcbd905c350b4863b3984a8350edb5d36e19ae2",
