@@ -47,7 +47,7 @@
   "lock": {
     "dotnet/skills": {
       "ref": "main",
-      "commit": "486119e60351cac21adcbb4cbe8fae48b6e6d47c",
+      "commit": "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
       "files": {
         "plugins/dotnet-template-engine/agents/template-engine.agent.md": {
           "blob": "9fcbd905c350b4863b3984a8350edb5d36e19ae2",
@@ -78,7 +78,7 @@
           "target": ".claude/skills/dotnet-template-engine/template-validation/SKILL.md"
         },
         "plugins/dotnet/skills/csharp-expert/SKILL.md": {
-          "blob": "4d07b162ea46098bc6f761ca0a6ac2d43402dcb8",
+          "blob": "4379eba2d06ef725617d35f79ea1da4cd54634e9",
           "target": ".claude/skills/dotnet/csharp-expert/SKILL.md"
         },
         "plugins/dotnet/skills/csharp-expert/references/dotnet-skills-marketplace.md": {
