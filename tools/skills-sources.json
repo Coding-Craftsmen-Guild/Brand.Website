@@ -47,7 +47,7 @@
   "lock": {
     "dotnet/skills": {
       "ref": "main",
-      "commit": "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+      "commit": "bac663610e88e2dfa560f0b050d5c20f510cc9d9",
       "files": {
         "plugins/dotnet-template-engine/agents/template-engine.agent.md": {
           "blob": "9fcbd905c350b4863b3984a8350edb5d36e19ae2",
@@ -191,7 +191,7 @@
     },
     "antfu/skills": {
       "ref": "main",
-      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
+      "commit": "816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb",
       "files": {
         "skills/vite/GENERATION.md": {
           "blob": "35a6a0b4b37099313450cf46a448dced09e75e96",
