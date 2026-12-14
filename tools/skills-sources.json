@@ -47,7 +47,7 @@
   "lock": {
     "dotnet/skills": {
       "ref": "main",
-      "commit": "bac663610e88e2dfa560f0b050d5c20f510cc9d9",
+      "commit": "cc7c2a0edeeaf723c76201d5fc7e2156146f305b",
       "files": {
         "plugins/dotnet-template-engine/agents/template-engine.agent.md": {
           "blob": "9fcbd905c350b4863b3984a8350edb5d36e19ae2",
@@ -114,7 +114,7 @@
           "target": ".claude/skills/dotnet/dotnet-breaking-changes/references/source-generation.md"
         },
         "plugins/dotnet/skills/msbuild/SKILL.md": {
-          "blob": "f08087610805ae643a223e8081cf1346d230cc95",
+          "blob": "d74a7de041ed11ef4e5452d011024a7ef6d07dbc",
           "target": ".claude/skills/dotnet/msbuild/SKILL.md"
         },
         "plugins/dotnet/skills/msbuild/references/antipatterns/additional-antipatterns.md": {
@@ -128,6 +128,10 @@
         "plugins/dotnet/skills/msbuild/references/antipatterns/private-assets.md": {
           "blob": "23c6c38416403b07961605c08a42dfecd3e2eab6",
           "target": ".claude/skills/dotnet/msbuild/references/antipatterns/private-assets.md"
+        },
+        "plugins/dotnet/skills/msbuild/references/authoring-review.md": {
+          "blob": "d5c09b9a3b257e14e9b736330a97e368c5b3c4db",
+          "target": ".claude/skills/dotnet/msbuild/references/authoring-review.md"
         },
         "plugins/dotnet/skills/msbuild/references/binlog-failure-analysis.md": {
           "blob": "5f92c0595ce01a7d853d4dca37062e3941df135e",
@@ -145,6 +149,10 @@
           "blob": "96eaf244283224d5c81b04db5f1a8a3e7fa717ac",
           "target": ".claude/skills/dotnet/msbuild/references/build-perf-diagnostics.md"
         },
+        "plugins/dotnet/skills/msbuild/references/build-performance.md": {
+          "blob": "535f08489951356412695020458fa5bb68f22a9d",
+          "target": ".claude/skills/dotnet/msbuild/references/build-performance.md"
+        },
         "plugins/dotnet/skills/msbuild/references/copy-to-output-directory.md": {
           "blob": "f148e003ca6b0ba4b5f5680e99960c41b170d945",
           "target": ".claude/skills/dotnet/msbuild/references/copy-to-output-directory.md"
@@ -161,9 +169,17 @@
           "blob": "bce8b940a2acf152686e1a56e46d927fa8aaba91",
           "target": ".claude/skills/dotnet/msbuild/references/incremental-build.md"
         },
+        "plugins/dotnet/skills/msbuild/references/incremental-repair.md": {
+          "blob": "8d83c65b99228b61daa9548edb3fd9c18517a6b5",
+          "target": ".claude/skills/dotnet/msbuild/references/incremental-repair.md"
+        },
         "plugins/dotnet/skills/msbuild/references/msbuild-antipatterns.md": {
           "blob": "70a92bcd4621b2a7888045cd376d9576007ec4af",
           "target": ".claude/skills/dotnet/msbuild/references/msbuild-antipatterns.md"
+        },
+        "plugins/dotnet/skills/msbuild/references/scratch-copy-verification.md": {
+          "blob": "145f20e2e82a43ef77cf81757f0efa9cc0621547",
+          "target": ".claude/skills/dotnet/msbuild/references/scratch-copy-verification.md"
         },
         "plugins/dotnet/skills/setup-local-sdk/SKILL.md": {
           "blob": "60f585d7776cac9084a8aa6985d314c6efd03999",
@@ -173,7 +189,7 @@
     },
     "wshobson/agents": {
       "ref": "main",
-      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
       "files": {
         "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md": {
           "blob": "17c4fd0ec99c26254e58288b7219dfe44d0a20ba",
