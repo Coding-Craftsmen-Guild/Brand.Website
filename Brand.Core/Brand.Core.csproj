@@ -7,5 +7,6 @@
 
   <ItemGroup>
     <PackageReference Include="Umbraco.Cms" />
+    <PackageReference Include="Skybrud.Umbraco.Redirects" />
   </ItemGroup>
 </Project>

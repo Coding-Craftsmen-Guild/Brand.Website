@@ -33,13 +33,14 @@ LICENSE
 # `mise run publish` output — the build stage regenerates this itself
 artifacts/
 
-# Node (front-end tooling via Vite + Tailwind)
+# Node (the Next.js app in apps/web)
 **/node_modules/
 **/npm-debug.log
 **/yarn-error.log
-# Vite output is rebuilt inside the image by `mise run client:build` (build stage) — never bake host artifacts in
-**/dist/
-**/.vite/
+# Next.js output is rebuilt inside the image by `mise run web:build` (site-build stage) — never bake host artifacts in
+**/.next/
+**/*.tsbuildinfo
+**/.env*.local
 
 # Code-first uSync bundle output — regenerated inside the image by `mise run usync:bundle`
 # (build stage) from Brand.Core/, never copied from the (possibly stale) host working tree.

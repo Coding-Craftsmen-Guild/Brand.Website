@@ -1,6 +1,6 @@
 ---
 name: usync-author
-description: Author or modify code-first Umbraco DocumentTypes (ContentTypes) and Dictionary entries. Source files live under Brand.Core/{Components,Compositions,Shared,Pages} and bundle into Brand.Web/uSync/v17/. Enforces GUID uniqueness across the repo before assigning a key. Use when adding a new DocumentType or Dictionary entry, renaming one, or editing the schema of an existing code-first item. Out of scope: pure-UI components under Brand.Core/Components/UI/ — see the [component-developer](../component-developer/SKILL.md) skill.
+description: Author or modify code-first Umbraco DocumentTypes (ContentTypes) and Dictionary entries. Source files live under Brand.Core/{Components,Compositions,Shared,Pages} and bundle into Brand.Web/uSync/v17/. Enforces GUID uniqueness across the repo before assigning a key. Use when adding a new DocumentType or Dictionary entry, renaming one, or editing the schema of an existing code-first item. Out of scope: rendering (Next.js in apps/web) — see next-block, next-page and site-endpoint.
 ---
 
 # usync-author
@@ -14,25 +14,19 @@ DocumentType `.config` files live in `Brand.Core/`, organised by feature:
 ```
 Brand.Core/
 ├── Components/
-│   ├── UI/          # PURE UI — no .config, out of scope for this skill
-│   │   └── Button/  #   (see the component-developer skill)
 │   └── HomePage/    # IsElement=true types scoped to one page
 │       └── HeroBanner/
-│           ├── herobannercomponent.config       <- uSync source
-│           └── HeroBannerViewComponent.cs       <- optional ViewComponent + ViewModel
+│           └── herobanner.config                <- uSync source
 ├── Shared/          # IsElement=true types reusable across multiple pages
 │   └── <Name>/
-│       ├── <name>.config
-│       └── <Name>ViewComponent.cs
+│       └── <name>.config
 ├── Compositions/    # IsElement=false reusable types (Header, Footer, GlobalSettings...)
 │   ├── Header/
-│   │   ├── header.config
-│   │   └── HeaderViewComponent.cs
+│   │   └── header.config
 │   ├── Footer/
-│   │   ├── footer.config
-│   │   └── FooterViewComponent.cs
+│   │   └── footer.config
 │   └── GlobalSettings/
-│       └── globalsettings.config                <- no ViewComponent needed
+│       └── globalsettings.config
 └── Pages/           # IsElement=false page types (HomePage, Page...)
     ├── HomePage/
     │   └── homepage.config
@@ -40,25 +34,24 @@ Brand.Core/
         └── page.config
 ```
 
-The choice between `Components/<Page>/<Name>/`, `Shared/<Name>/`, `Compositions/<Name>/` and `Components/UI/<Name>/` is owned by the [component-developer](../component-developer/SKILL.md) skill — it walks the user through the decision tree. This skill is invoked once the bucket is already chosen.
+The choice between `Components/<Page>/<Name>/`, `Shared/<Name>/`, `Compositions/<Name>/` and `Pages/<Name>/` is owned by the [component-developer](../component-developer/SKILL.md) skill — it walks the user through the decision tree. This skill is invoked once the bucket is already chosen.
 
 Rules:
 - One folder per doctype. Folder name in PascalCase; matches the human concept (e.g. `HeroBanner`), not the uSync alias.
 - The `.config` filename matches what uSync writes: **lowercase, dot-config**. uSync flattens by alias-lowered (e.g. alias `heroBanner` → file `herobanner.config`). When you rename a doctype's alias, also rename the file.
-- Co-located files (`*.cs`, future `*.cshtml`, etc.) are free — anything that helps a dev extend the doctype. The bundler only touches `*.config`.
+- Component folders hold only the `.config` (and its `Dictionary/`). Render code lives in `apps/web/src/components/`; services live in `Brand.Core/Services/`. The bundler only touches `*.config`.
 
 ## Bundle
 
 `mise run usync:bundle` ([tools/usync-bundle.sh](../../../tools/usync-bundle.sh)) does:
-1. `mkdir -p Brand.Web/uSync/v17/ContentTypes`
-2. Wipe existing `*.config` in that folder (so source deletes propagate).
-3. Flat-copy every `*.config` under `Brand.Core/` (excluding `bin/`, `obj/`) into the target.
+1. Wipe `Brand.Web/uSync/v17/ContentTypes/` and `Brand.Web/uSync/v17/Dictionary/` (so source deletes propagate).
+2. Flat-copy every `*.config` under `Brand.Core/` (excluding `bin/`, `obj/`), routed by folder: files under a `Dictionary/` folder go to `Dictionary/`, everything else to `ContentTypes/`.
 
-Run the bundler whenever you add, rename, delete, or edit a `.config`. Then restart the dev container (`docker compose restart web`) so uSync's startup import applies the change. In dev, `SourceCodeAuto` ModelsBuilder regenerates the corresponding `.generated.cs` automatically — no extra step.
+Run the bundler whenever you add, rename, delete, or edit a `.config`. Then restart Umbraco (`mise run dev`, or `docker compose restart web` in Docker) so uSync's startup import applies the change. In dev, `SourceCodeAuto` ModelsBuilder regenerates the corresponding `.generated.cs`; if it doesn't, a content-type Save in the backoffice forces it.
 
-## ViewComponent pattern
+## After a schema change
 
-Co-located ViewComponent + ViewModel record, Compositions-take-interface rule, and the `Models.X` namespace-shadow workaround all live in the [umbraco-viewcomponent](../umbraco-viewcomponent/SKILL.md) skill.
+Rendering is in Next. After the app boots and regenerates models, run `mise run web:types` ([api-types](../api-types/SKILL.md)) so `apps/web/src/api` picks up the change, then update the component ([next-block](../next-block/SKILL.md), [next-page](../next-page/SKILL.md) or [site-endpoint](../site-endpoint/SKILL.md)).
 
 ## Renaming a doctype
 
@@ -67,10 +60,10 @@ Round-trip-tested procedure (Key-matched in uSync, SourceCodeAuto in MB cleans s
 1. Edit `Brand.Core/<category>/<name>/<oldname>.config`: change `Alias=` and `<Name>`. Keep the `Key=` GUID untouched — that's the identity uSync matches on.
 2. Rename the source file: `<oldname>.config` → `<newname>.config` (lowercased alias).
 3. (Optional) rename the enclosing folder to match the new conceptual name.
-4. **Leave any ViewComponent referencing the old generated class as-is for now.** It compiles against the stale generated file, which keeps the build green so the app can boot.
+4. **Leave any C# referencing the old generated class (e.g. `SiteController`, `NavigationService`) as-is for now.** It compiles against the stale generated file, which keeps the build green so the app can boot.
 5. `mise run usync:bundle`.
 6. `mise run dev`. Boot sequence: build passes → app starts → uSync sees the file with the matching Key → renames the doctype in DB → MB SourceCodeAuto fires → writes new `<NewName>.generated.cs` and removes `<OldName>.generated.cs`.
-7. Update the ViewComponent (and any other consumers) to the new class name. dotnet watch picks up the change and rebuilds.
+7. Update C# consumers to the new class name; dotnet watch rebuilds. Then `mise run web:types`, and update the alias in the `Blocks` registry or `pageTypes` (the type-check flags every stale reference).
 
 Do **not** rename or hand-edit `Brand.Core/Generated/*.generated.cs` to shortcut step 6 — see the rule in [CLAUDE.md](../../../CLAUDE.md) under `## Umbraco specifics`.
 
@@ -193,22 +186,23 @@ Rules:
 ## Scope
 
 In scope:
-- `Brand.Core/Components/<Page>/**/*.config` — page-scoped element types (excluding `Components/UI/`)
+- `Brand.Core/Components/<Page>/**/*.config` — page-scoped element types
 - `Brand.Core/Shared/**/*.config` — cross-page reusable element types
 - `Brand.Core/Compositions/**/*.config` — site-wide mixins
 - `Brand.Core/Pages/**/*.config` — page types
 - `Brand.Core/**/Dictionary/**/*.config` — code-first Dictionary items (see `## Dictionary authoring`)
 
 **Out of scope**:
-- `Brand.Core/Components/UI/**` — pure UI ViewComponents with no `.config`. Handled by [umbraco-viewcomponent](../umbraco-viewcomponent/SKILL.md) directly; orchestrated by [component-developer](../component-developer/SKILL.md).
+- Pure UI and all rendering — React in `apps/web/src/components/`; orchestrated by [component-developer](../component-developer/SKILL.md).
 - DataTypes, Languages, MediaTypes, MemberTypes, RelationTypes, Templates — backoffice-driven, source-tracked. Let uSync auto-export to `Brand.Web/uSync/v17/<handler>/`.
 - Backoffice DocumentType experimentation — if you want a doctype quickly, create it in backoffice and use the dashboard's manual Export to inspect the `.config`. Move the file into `Brand.Core/<bucket>/<name>/` to make it the source of truth, then delete the backoffice version + re-bundle.
 
 ## See also
 
-- [umbraco-viewcomponent](../umbraco-viewcomponent/SKILL.md) — render layer (ViewComponent + ViewModel, Razor partials, `Models.X` workaround).
 - [umbraco-datatypes](../umbraco-datatypes/SKILL.md) — picking the `<Definition>` GUID for a property, when to reuse vs create.
-- [umbraco-blocks](../umbraco-blocks/SKILL.md) — Block List / Grid / single composition from IsElement doctypes.
+- [next-block](../next-block/SKILL.md) — Block List / Grid wiring and the React block component.
+- [next-page](../next-page/SKILL.md) — making a page doctype routable.
+- [api-types](../api-types/SKILL.md) — regenerating TypeScript types after a schema change.
 
 Dictionary i18n layout is resolved — see `## Dictionary authoring` above and `## Localization (i18n)` in [CLAUDE.md](../../../CLAUDE.md).
 

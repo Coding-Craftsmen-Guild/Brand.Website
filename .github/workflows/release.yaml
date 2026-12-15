@@ -8,7 +8,6 @@ on:
 
 env:
   DOCKER_CONTAINER_REGISTRY: ghcr.io
-  DOCKER_METADATA_IMAGE_NAME: ${{ github.repository }}
   DOCKER_METADATA_TAGS: |
     type=sha,format=long
     type=raw,value=latest
@@ -18,6 +17,14 @@ env:
 jobs:
   docker-package:
     runs-on: ubuntu-latest
+    # One image per Dockerfile target: Umbraco keeps the repo name, the Next front end gets `-site`.
+    strategy:
+      matrix:
+        include:
+          - target: runtime
+            image: ${{ github.repository }}
+          - target: site
+            image: ${{ github.repository }}-site
     permissions:
       contents: read
       packages: write
@@ -36,13 +43,14 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5.5.1
         with:
-          images: ${{ env.DOCKER_CONTAINER_REGISTRY }}/${{ env.DOCKER_METADATA_IMAGE_NAME }}
+          images: ${{ env.DOCKER_CONTAINER_REGISTRY }}/${{ matrix.image }}
           tags: ${{ env.DOCKER_METADATA_TAGS }}
       -
         id: push
         uses: docker/build-push-action@v6.5.0
         with:
           context: ${{ env.DOCKER_BUILD_PUSH_CONTEXT }}
+          target: ${{ matrix.target }}
           push: ${{ env.DOCKER_BUILD_PUSH }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

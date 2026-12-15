@@ -112,7 +112,7 @@ Authoritative list lives in [Brand.Web/uSync/v17/DataTypes/](../../../Brand.Web/
 |---|---|---|
 | BLHomePage.config | `Umbraco.BlockList` | HomePage `components` property — wires the `heroBanner` IsElement |
 
-For the IsElement wiring inside a block editor's `Config` JSON, see [umbraco-blocks](../umbraco-blocks/SKILL.md).
+For the IsElement wiring inside a block editor's `Config` JSON, see [next-block](../next-block/SKILL.md).
 
 ### Labels (readonly display)
 
@@ -130,7 +130,7 @@ Decision flow:
 2. **Reuse beats create** unless the configuration genuinely differs:
    - Different dropdown value set → new DataType.
    - Different image cropper crops → new DataType.
-   - Block List with a different element-type whitelist → new DataType (see [umbraco-blocks](../umbraco-blocks/SKILL.md)).
+   - Block List with a different element-type whitelist → new DataType (see [next-block](../next-block/SKILL.md)).
    - Same editor + same config + different doctype consumer → **reuse**.
 3. **If you need a new one**: backoffice → Settings → Data Types → Create. Don't hand-write the `.config`. After saving, uSync exports it; commit alongside the doctype change.
 
@@ -151,5 +151,5 @@ Decision flow:
 
 - Hand-editing DataType `.config` XML — use backoffice instead.
 - Authoring the doctype itself → [usync-author](../usync-author/SKILL.md).
-- Wiring a Block List to specific element types (block editor `Config` JSON) → [umbraco-blocks](../umbraco-blocks/SKILL.md).
-- Writing render code → [umbraco-viewcomponent](../umbraco-viewcomponent/SKILL.md).
+- Wiring a Block List to specific element types (block editor `Config` JSON) → [next-block](../next-block/SKILL.md).
+- Writing render code → [next-block](../next-block/SKILL.md) or [component-developer](../component-developer/SKILL.md).

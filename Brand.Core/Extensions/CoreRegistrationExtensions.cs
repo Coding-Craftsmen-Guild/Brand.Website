@@ -1,6 +1,7 @@
 using Brand.Core.Localization;
 using Brand.Core.Media;
 using Brand.Core.Notifications;
+using Brand.Core.Routing;
 using Brand.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -12,11 +13,6 @@ public static class CoreRegistrationExtensions
 {
     public static IUmbracoBuilder RegisterCore(this IUmbracoBuilder builder)
     {
-        builder.AddNotificationAsyncHandler<
-            UmbracoApplicationStartedNotification,
-            EnsurePageTemplatesHandler
-        >();
-
         // Navigation is derived from the content tree — nothing to author, and moving a
         // page updates both the nav and its breadcrumb trail.
         builder.Services.AddScoped<INavigationService, NavigationService>();
@@ -29,6 +25,24 @@ public static class CoreRegistrationExtensions
             sp.GetRequiredService<DictionaryStringLocalizer>()
         );
         builder.Services.AddSingleton<ILocalizer, Localizer>();
+
+        // Headless front end: publish-driven cache revalidation and backoffice preview.
+        builder.Services.AddHttpClient();
+        builder.Services.AddSingleton<IRevalidationService, RevalidationService>();
+        builder
+            .AddNotificationAsyncHandler<
+                ContentCacheRefresherNotification,
+                RevalidateOnCacheRefreshHandler
+            >()
+            .AddNotificationAsyncHandler<
+                MediaCacheRefresherNotification,
+                RevalidateOnCacheRefreshHandler
+            >()
+            .AddNotificationAsyncHandler<
+                DictionaryCacheRefresherNotification,
+                RevalidateOnCacheRefreshHandler
+            >();
+        builder.UrlProviders().Insert<NextPreviewUrlProvider>();
 
         WebpImageUrlGenerator.Register(builder.Services);
 

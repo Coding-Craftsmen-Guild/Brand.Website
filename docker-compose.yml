@@ -12,10 +12,34 @@ services:
       Umbraco__CMS__Hosting__LocalTempStorageLocation: EnvironmentTemp
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: 'http://+:8080'
+      # Shared with `site`: signs revalidation webhooks and preview links. Set in Coolify.
+      Headless__Secret: '${HEADLESS_SECRET:-}'
+      Headless__SiteUrl: '${SITE_URL:-}'
+      Headless__RevalidateUrl: 'http://site:3000/api/revalidate'
+      Umbraco__CMS__DeliveryApi__ApiKey: '${UMBRACO_API_KEY:-}'
     volumes:
       - 'umbraco-data:/app/umbraco/Data'
       - 'umbraco-logs:/app/umbraco/Logs'
       - 'umbraco-media:/app/wwwroot/media'
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  # Next.js front end — the public site. Umbraco (`web`) is API-only; `site` reads it over
+  # the compose network, so Coolify's public domain points here, not at `web`.
+  site:
+    build:
+      context: .
+      target: site
+    image: 'brand.site:latest'
+    expose:
+      - '3000'
+    environment:
+      UMBRACO_URL: 'http://web:8080'
+      HEADLESS_SECRET: '${HEADLESS_SECRET:-}'
+      SITE_URL: '${SITE_URL:-}'
+      UMBRACO_API_KEY: '${UMBRACO_API_KEY:-}'
+    depends_on:
+      - web
     restart: unless-stopped
     stop_grace_period: 30s
 

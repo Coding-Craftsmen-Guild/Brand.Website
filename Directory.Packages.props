@@ -2,14 +2,18 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Umbraco.Cms" Version="17.6.2" />
-    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.6.2" />
+    <PackageVersion Include="Umbraco.Cms" Version="17.9.0" />
+    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.9.0" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
-    <PackageVersion Include="uSync" Version="17.4.0" />
+    <PackageVersion Include="uSync" Version="17.6.5" />
     <PackageVersion Include="Skybrud.Umbraco.Redirects" Version="17.0.5" />
-    <PackageVersion Include="SeoToolkit.Umbraco" Version="6.4.3" />
-    <PackageVersion Include="TailwindMerge.NET" Version="1.4.0" />
+    <PackageVersion Include="SeoToolkit.Umbraco" Version="6.6.0" />
+    <PackageVersion Include="Umbraco.Community.DeliveryApiExtensions" Version="17.1.0" />
+    <!-- Transitive pins for security patches pulled in by Umbraco; drop once Umbraco ships them. -->
+    <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 </Project>

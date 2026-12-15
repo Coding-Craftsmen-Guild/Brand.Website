@@ -1,5 +1,5 @@
 [tools]
-dotnet = "10.0.300"
+dotnet = "10.0.405"
 node = "24"
 
 [env]
@@ -8,8 +8,8 @@ DOTNET_NOLOGO = "1"
 ASPNETCORE_ENVIRONMENT = "Development"
 
 [tasks.setup]
-description = "Install local .NET tools + client deps — run once after `mise install`."
-depends = ["client:install"]
+description = "Install local .NET tools + Next.js app deps — run once after `mise install`."
+depends = ["web:install"]
 run = "dotnet tool restore"
 
 [tasks.restore]
@@ -17,34 +17,32 @@ description = "Restore NuGet packages for Brand.Web."
 run = "dotnet restore Brand.Web/Brand.Web.csproj"
 
 [tasks.build]
-description = "Debug build (includes a fresh Vite client build)."
+description = "Debug build of Umbraco + production build of the Next.js app."
 run = "dotnet build Brand.Web/Brand.Web.csproj"
-depends = ["restore", "client:build"]
+depends = ["restore", "web:build"]
 
 [tasks.dev]
-description = "Run Umbraco + Vite dev server with HMR (single terminal). Bundles uSync first."
-depends = ["usync:bundle", "client:install"]
-dir = "Brand.Web"
-run = "npm run dev"
+description = "Run Umbraco (dotnet watch, :28080) and the Next.js dev server (:3000) side by side. Bundles uSync first."
+depends = ["dotnet:watch", "web:dev"]
 
 [tasks.run]
-description = "Run Umbraco without watch (prod-like, uses pre-built Vite bundle). Bundles uSync + builds client first."
+description = "Run Umbraco without watch. Bundles uSync first."
 run = "dotnet run --project Brand.Web/Brand.Web.csproj"
-depends = ["usync:bundle", "client:build"]
+depends = ["usync:bundle"]
 
 [tasks.publish]
-description = "Publish the Release build of Brand.Web into artifacts/publish (bundles uSync + client, restores NuGet first). Single source of truth for the Docker build stage."
+description = "Publish the Release build of Brand.Web into artifacts/publish (bundles uSync, restores NuGet first). Single source of truth for the Docker `build` stage."
 run = "dotnet publish Brand.Web/Brand.Web.csproj -c Release -o artifacts/publish --no-restore /p:UseAppHost=false"
-depends = ["usync:bundle", "client:build", "restore"]
+depends = ["usync:bundle", "restore"]
 
 [tasks.format]
-description = "Format all code (C# via csharpier + TS/CSS/JSON via Prettier)."
-depends = ["client:format"]
+description = "Format all code (C# via csharpier + the Next.js app via Prettier)."
+depends = ["web:format"]
 run = "dotnet csharpier format ."
 
 [tasks."format:check"]
 description = "Verify all formatting (csharpier + Prettier) — CI gate."
-depends = ["client:format:check"]
+depends = ["web:format:check"]
 run = "dotnet csharpier check ."
 
 [tasks.clean]
@@ -69,7 +67,7 @@ run = "docker compose down"
 
 [tasks."docker:logs"]
 description = "Tail container logs."
-run = "docker compose logs -f web"
+run = "docker compose logs -f web site"
 
 [tasks.clone-project]
 description = "Clone this template into a new directory and rename the placeholder. Usage: mise run clone-project <NewName> <DestinationPath>"
@@ -91,48 +89,56 @@ description = "Dry-run skills:sync — exits non-zero if any upstream change is 
 run = "bash tools/sync-skills.sh --check"
 run_windows = 'C:\PROGRA~1\Git\bin\bash.exe tools/sync-skills.sh --check'
 
-[tasks."client:install"]
-description = "Install Brand.Web client dependencies (idempotent — npm install)."
-dir = "Brand.Web"
-run = "npm install --no-audit --no-fund"
-
-[tasks."client:dev"]
-description = "Run only the Vite dev server (escape hatch — `mise run dev` runs it together with dotnet watch)."
-depends = ["client:install"]
-dir = "Brand.Web"
-run = "npm run dev:vite"
-
-[tasks."client:build"]
-description = "Build the production client bundle into Brand.Web/wwwroot/dist/."
-depends = ["client:install"]
-dir = "Brand.Web"
-run = "npm run build"
-
 [tasks."dotnet:watch"]
-description = "Run only dotnet watch (escape hatch — `mise run dev` runs it together with Vite)."
+description = "Run only Umbraco under dotnet watch (`mise run dev` runs it together with the Next.js dev server)."
 depends = ["usync:bundle"]
 run = "dotnet watch --project Brand.Web/Brand.Web.csproj"
 
-[tasks."client:lint"]
-description = "Lint Brand.Web TS sources with ESLint."
-depends = ["client:install"]
-dir = "Brand.Web"
+[tasks."web:install"]
+description = "Install the Next.js app dependencies (idempotent — npm install)."
+dir = "apps/web"
+run = "npm install --no-audit --no-fund"
+
+[tasks."web:dev"]
+description = "Run only the Next.js dev server on :3000 against UMBRACO_URL (default http://localhost:28080)."
+depends = ["web:install"]
+dir = "apps/web"
+run = "npm run dev"
+# Dev-only values matching appsettings.Development.json; prod supplies real ones via env.
+env = { HEADLESS_SECRET = "local-headless-secret", UMBRACO_API_KEY = "local-preview-key" }
+
+[tasks."web:build"]
+description = "Production build of the Next.js app (standalone output in apps/web/.next/standalone). Needs no running Umbraco."
+depends = ["web:install"]
+dir = "apps/web"
+run = "npm run build"
+
+[tasks."web:lint"]
+description = "Lint the Next.js app with ESLint."
+depends = ["web:install"]
+dir = "apps/web"
 run = "npm run lint"
 
-[tasks."client:lint:fix"]
-description = "Lint + auto-fix Brand.Web TS sources."
-depends = ["client:install"]
-dir = "Brand.Web"
-run = "npm run lint:fix"
+[tasks."web:typecheck"]
+description = "Type-check the Next.js app (tsc --noEmit)."
+depends = ["web:install"]
+dir = "apps/web"
+run = "npm run typecheck"
 
-[tasks."client:format"]
-description = "Format Brand.Web TS/CSS/JSON sources with Prettier."
-depends = ["client:install"]
-dir = "Brand.Web"
+[tasks."web:format"]
+description = "Format the Next.js app with Prettier."
+depends = ["web:install"]
+dir = "apps/web"
 run = "npm run format"
 
-[tasks."client:format:check"]
-description = "Check Brand.Web Prettier formatting (CI gate)."
-depends = ["client:install"]
-dir = "Brand.Web"
+[tasks."web:format:check"]
+description = "Check the Next.js app's Prettier formatting (CI gate)."
+depends = ["web:install"]
+dir = "apps/web"
 run = "npm run format:check"
+
+[tasks."web:types"]
+description = "Regenerate the typed Delivery API client in apps/web/src/api from a running Umbraco's swagger (UMBRACO_URL, default http://localhost:28080)."
+depends = ["web:install"]
+dir = "apps/web"
+run = "npm run types"

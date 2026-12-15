@@ -2,12 +2,12 @@
 
 ARG DOTNET_VERSION=10.0
 
-# ---------- build ----------
+# ---------- tools ----------
 # mise is the single source of truth for build steps (tool versions, uSync bundling,
-# client build, NuGet restore, publish). Docker's only job in this stage is to host
-# the environment mise runs in and hand the published output to the runtime stage —
-# no npm/dotnet/usync command is written twice.
-FROM debian:bookworm-slim AS build
+# NuGet restore, publish, the Next.js build). Docker's only job in the build stages is
+# to host the environment mise runs in and hand the output to a runtime stage — no
+# npm/dotnet/usync command is written twice. Both build stages share this toolchain layer.
+FROM debian:bookworm-slim AS tools
 WORKDIR /src
 
 RUN apt-get update \
@@ -24,22 +24,31 @@ ENV MISE_YES=1
 COPY .mise.toml ./
 RUN mise install
 
-# Restore/install layer: only invalidated when dependency manifests change, so an
-# app source-only edit doesn't force a re-download of NuGet/npm packages.
+# ---------- build (Umbraco) ----------
+FROM tools AS build
+
+# Restore layer: only invalidated when dependency manifests change, so a source-only
+# edit doesn't force a re-download of NuGet packages.
 COPY Directory.Packages.props ./
 COPY Brand.Web/Brand.Web.csproj ./Brand.Web/
 COPY Brand.Core/Brand.Core.csproj ./Brand.Core/
-COPY Brand.Web/package.json Brand.Web/package-lock.json ./Brand.Web/
 RUN mise run restore
-RUN --mount=type=cache,target=/root/.npm mise run client:install
 
 # Full source, then the one mise task that owns the rest of the pipeline. `publish`
-# depends on usync:bundle + client:build + restore, so this is deliberately the only
-# build RUN left — letting mise re-walk its own dependency graph here (instead of
-# re-listing each step) means every step still runs exactly once per named task, and
-# restore/client:install are warm no-ops thanks to the layer above.
+# depends on usync:bundle + restore, so this is deliberately the only build RUN left;
+# restore is a warm no-op thanks to the layer above.
 COPY . .
-RUN --mount=type=cache,target=/root/.npm mise run publish
+RUN mise run publish
+
+# ---------- site-build (Next.js) ----------
+FROM tools AS site-build
+
+COPY apps/web/package.json apps/web/package-lock.json ./apps/web/
+RUN --mount=type=cache,target=/root/.npm mise run web:install
+
+# `next build` needs no running Umbraco: every route renders per request.
+COPY apps/web ./apps/web
+RUN --mount=type=cache,target=/root/.npm mise run web:build
 
 # ---------- dev ----------
 # Used by docker-compose.override.yml: source is bind-mounted in and dotnet watch
@@ -74,3 +83,21 @@ COPY --from=build --chown=$APP_UID:$APP_UID /src/artifacts/publish ./
 
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Brand.Web.dll"]
+
+# ---------- site ----------
+# Next.js standalone server. UMBRACO_URL (and the preview/revalidate secrets in later
+# phases) come from compose/Coolify at runtime, never baked into the image.
+FROM node:24-slim AS site
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=site-build --chown=node:node /src/apps/web/.next/standalone ./
+COPY --from=site-build --chown=node:node /src/apps/web/.next/static ./.next/static
+
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]

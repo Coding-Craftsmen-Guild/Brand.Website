@@ -15,6 +15,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      Headless__Secret: local-headless-secret
+      Headless__SiteUrl: http://localhost:23000
+      Umbraco__CMS__DeliveryApi__ApiKey: local-preview-key
     volumes:
       - ./Brand.Web:/src/Brand.Web
       - /src/Brand.Web/obj
@@ -27,6 +30,16 @@ services:
       - umbraco-logs:/src/Brand.Web/umbraco/Logs
       - umbraco-media:/src/Brand.Web/wwwroot/media
     command: ["dotnet", "watch", "--non-interactive", "--project", "Brand.Web/Brand.Web.csproj", "run", "--no-launch-profile"]
+
+  # Runs the production Next.js image against the dev Umbraco. For HMR, run
+  # `mise run web:dev` on the host instead (it reads UMBRACO_URL, default :28080).
+  site:
+    ports:
+      - "23000:3000"
+    environment:
+      HEADLESS_SECRET: local-headless-secret
+      SITE_URL: http://localhost:23000
+      UMBRACO_API_KEY: local-preview-key
 
   # The backup sidecar is prod-only. Assigning it a profile nothing activates keeps a bare
   # `docker compose up` from pulling the private GHCR image during local dev. Coolify reads

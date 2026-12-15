@@ -1,15 +1,17 @@
 using Brand.Core.Extensions;
-using Brand.Web.TagHelpers;
 using Microsoft.AspNetCore.HttpOverrides;
 using OpenIddict.Server.AspNetCore;
-using TailwindMerge.Extensions;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-builder.CreateUmbracoBuilder().AddBackOffice().AddWebsite().AddComposers().RegisterCore().Build();
-
-builder.Services.AddSingleton<ViteManifest>();
-builder.Services.AddTailwindMerge();
+builder
+    .CreateUmbracoBuilder()
+    .AddBackOffice()
+    .AddWebsite()
+    .AddDeliveryApi()
+    .AddComposers()
+    .RegisterCore()
+    .Build();
 
 if (builder.Environment.IsDevelopment())
 {

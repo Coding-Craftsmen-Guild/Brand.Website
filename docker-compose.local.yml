@@ -2,3 +2,6 @@ services:
   web:
     ports: !override
       - "28081:8080"
+  site:
+    ports: !override
+      - "23001:3000"
