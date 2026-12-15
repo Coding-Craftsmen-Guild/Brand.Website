@@ -5,14 +5,15 @@ import type { IApiContentResponseModel, IApiMediaWithCropsModel } from '@/api';
 export const umbracoUrl = process.env.UMBRACO_URL ?? 'http://localhost:28080';
 const revalidate = Number(process.env.UMBRACO_REVALIDATE ?? 300);
 
-type FetchOptions = { tags: string[]; locale?: string };
+// fresh skips the data cache: the revalidate webhook must see what Umbraco just published.
+type FetchOptions = { tags: string[]; locale?: string; fresh?: boolean };
 
 // Next strips trailing slashes, so following Umbraco's "/about-us/" as-is costs a second hop.
 export const toSitePath = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 // Returns null on 404 so callers can map it to notFound(); every other failure throws.
 // Draft mode (Umbraco preview) reads unpublished content and bypasses the data cache.
-async function get<T>(path: string, { tags, locale }: FetchOptions): Promise<T | null> {
+async function get<T>(path: string, { tags, locale, fresh }: FetchOptions): Promise<T | null> {
   const preview = (await draftMode()).isEnabled;
   const headers: Record<string, string> = locale ? { 'Accept-Language': locale } : {};
   if (preview) {
@@ -22,7 +23,7 @@ async function get<T>(path: string, { tags, locale }: FetchOptions): Promise<T |
   const res = await fetch(`${umbracoUrl}${path}`, {
     headers,
     redirect: 'manual',
-    ...(preview
+    ...(preview || fresh
       ? { cache: 'no-store' as const }
       : { next: { tags: ['umbraco', ...tags], revalidate } }),
   });
@@ -38,16 +39,26 @@ async function get<T>(path: string, { tags, locale }: FetchOptions): Promise<T |
   return (await res.json()) as T;
 }
 
-export const getContentByPath = (slug: string[] = [], locale?: string) =>
-  get<IApiContentResponseModel>(
-    `/umbraco/delivery/api/v2/content/item/${slug.map(encodeURIComponent).join('/')}`,
-    { tags: ['content'], locale },
-  );
+// Per-page cache tags, so the revalidate webhook expires only what changed:
+// `path:/a/b` for the page itself (a cached 404 too) and `under:/`, `under:/a` for each
+// ancestor, so a branch publish reaches its descendants. Umbraco matches paths without case.
+export const pathTag = (path: string) => `path:${toSitePath(path).toLowerCase()}`;
+export const underTag = (path: string) => `under:${toSitePath(path).toLowerCase()}`;
 
-export const getContentById = (id: string, locale?: string) =>
+export const getContentByPath = (slug: string[] = [], locale?: string) => {
+  const segments = slug.map((s) => s.toLowerCase());
+  const ancestors = segments.map((_, i) => `/${segments.slice(0, i).join('/')}`);
+  return get<IApiContentResponseModel>(
+    `/umbraco/delivery/api/v2/content/item/${slug.map(encodeURIComponent).join('/')}`,
+    { tags: ['content', pathTag(`/${segments.join('/')}`), ...ancestors.map(underTag)], locale },
+  );
+};
+
+export const getContentById = (id: string, locale?: string, fresh?: boolean) =>
   get<IApiContentResponseModel>(`/umbraco/delivery/api/v2/content/item/${encodeURIComponent(id)}`, {
     tags: ['content'],
     locale,
+    fresh,
   });
 
 type RedirectResponse = { destination: string; permanent: boolean };
@@ -91,11 +102,15 @@ export const pageTypes = ['homePage', 'standardPage'];
 
 type PagedContent = { total: number; items: IApiContentResponseModel[] };
 
-// shortcut: one page of 1000, enough for a microsite; page with skip when the tree outgrows it.
-export const getPages = async (locale?: string) =>
-  (
-    await get<PagedContent>(
-      `/umbraco/delivery/api/v2/content?filter=contentType:${pageTypes.join(',')}&take=1000`,
-      { tags: ['content'], locale },
-    )
-  )?.items ?? [];
+export const getPages = async (locale?: string) => {
+  const pages: IApiContentResponseModel[] = [];
+  const take = 500;
+  for (let skip = 0; ; skip += take) {
+    const page = await get<PagedContent>(
+      `/umbraco/delivery/api/v2/content?filter=contentType:${pageTypes.join(',')}&sort=createDate:asc&skip=${skip}&take=${take}`,
+      { tags: ['content', 'pages'], locale },
+    );
+    pages.push(...(page?.items ?? []));
+    if (!page?.items.length || pages.length >= page.total) return pages;
+  }
+};

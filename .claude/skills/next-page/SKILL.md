@@ -45,7 +45,7 @@ Every CMS page renders through one catch-all route, [`[[...slug]]/page.tsx`](../
   - A renamed or moved page answers 301 from the Delivery API, and `get()` turns that into `permanentRedirect`.
   - On a 404, the route asks `/api/site/redirect` (Skybrud).
 - **Preview.** "Save and preview" works as soon as the type is routable. The draft route looks the item up by id and redirects to its route.
-- **Revalidation.** Publishing anything expires the whole `umbraco` tag. No per-type wiring is needed.
+- **Revalidation.** Publishing a page expires its `path:` tag plus `site` and `pages` (see CLAUDE.md "Caching and revalidation"). Fetch through `getContentByPath` and no per-type wiring is needed.
 
 ## Paths
 

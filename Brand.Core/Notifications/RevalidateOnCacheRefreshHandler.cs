@@ -1,4 +1,5 @@
 using Brand.Core.Services;
+using Umbraco.Cms.Core.Cache;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
 
@@ -8,22 +9,27 @@ namespace Brand.Core.Notifications;
 // cache, so the front end never refetches data that is about to change. They cover
 // save, publish, unpublish, move, sort and delete in one place.
 public sealed class RevalidateOnCacheRefreshHandler(IRevalidationService revalidationService)
-    : INotificationAsyncHandler<ContentCacheRefresherNotification>,
-        INotificationAsyncHandler<MediaCacheRefresherNotification>,
-        INotificationAsyncHandler<DictionaryCacheRefresherNotification>
+    : INotificationHandler<ContentCacheRefresherNotification>,
+        INotificationHandler<MediaCacheRefresherNotification>,
+        INotificationHandler<DictionaryCacheRefresherNotification>
 {
-    public Task HandleAsync(
-        ContentCacheRefresherNotification notification,
-        CancellationToken cancellationToken
-    ) => revalidationService.RevalidateAsync(cancellationToken);
+    // A refresh-all message carries no payloads; an empty list makes Next expire all content.
+    public void Handle(ContentCacheRefresherNotification notification) =>
+        revalidationService.Revalidate(
+            new RevalidationRequest(
+                "content",
+                notification.MessageObject is ContentCacheRefresher.JsonPayload[] payloads
+                    ? payloads
+                        .Where(p => !p.Blueprint && p.Key.HasValue)
+                        .Select(p => new RevalidationItem(p.Key.Value, p.ChangeTypes.ToString()))
+                        .ToList()
+                    : []
+            )
+        );
 
-    public Task HandleAsync(
-        MediaCacheRefresherNotification notification,
-        CancellationToken cancellationToken
-    ) => revalidationService.RevalidateAsync(cancellationToken);
+    public void Handle(MediaCacheRefresherNotification notification) =>
+        revalidationService.Revalidate(new RevalidationRequest("media", []));
 
-    public Task HandleAsync(
-        DictionaryCacheRefresherNotification notification,
-        CancellationToken cancellationToken
-    ) => revalidationService.RevalidateAsync(cancellationToken);
+    public void Handle(DictionaryCacheRefresherNotification notification) =>
+        revalidationService.Revalidate(new RevalidationRequest("dictionary", []));
 }

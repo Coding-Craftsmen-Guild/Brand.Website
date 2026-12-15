@@ -23,7 +23,7 @@ Browser ──► site (Next.js, apps/web, :3000)
               └─ /media/...                     media files, proxied by site
 ```
 
-- **Caching.** Next caches Umbraco responses for 300 s. Every save, publish, unpublish, move or delete in Umbraco calls Next's `/api/revalidate` webhook, so changes show up immediately.
+- **Caching.** Next caches Umbraco responses for 300 s. Every save, publish, unpublish, move or delete in Umbraco calls Next's `/api/revalidate` webhook, which expires only the cached pages that change touched, so changes show up immediately.
 - **Preview.** "Save and preview" opens the draft in Next.
 - **SEO.** Metadata, the sitemap and robots.txt all come from the Delivery API.
 

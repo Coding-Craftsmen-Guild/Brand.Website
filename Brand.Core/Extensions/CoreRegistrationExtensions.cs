@@ -30,15 +30,15 @@ public static class CoreRegistrationExtensions
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IRevalidationService, RevalidationService>();
         builder
-            .AddNotificationAsyncHandler<
+            .AddNotificationHandler<
                 ContentCacheRefresherNotification,
                 RevalidateOnCacheRefreshHandler
             >()
-            .AddNotificationAsyncHandler<
+            .AddNotificationHandler<
                 MediaCacheRefresherNotification,
                 RevalidateOnCacheRefreshHandler
             >()
-            .AddNotificationAsyncHandler<
+            .AddNotificationHandler<
                 DictionaryCacheRefresherNotification,
                 RevalidateOnCacheRefreshHandler
             >();
