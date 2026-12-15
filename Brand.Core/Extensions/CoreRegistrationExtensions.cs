@@ -39,7 +39,15 @@ public static class CoreRegistrationExtensions
                 RevalidateOnCacheRefreshHandler
             >()
             .AddNotificationHandler<
-                DictionaryCacheRefresherNotification,
+                DictionaryItemSavedNotification,
+                RevalidateOnCacheRefreshHandler
+            >()
+            .AddNotificationHandler<
+                DictionaryItemDeletedNotification,
+                RevalidateOnCacheRefreshHandler
+            >()
+            .AddNotificationHandler<
+                DictionaryItemMovedNotification,
                 RevalidateOnCacheRefreshHandler
             >();
         builder.UrlProviders().Insert<NextPreviewUrlProvider>();

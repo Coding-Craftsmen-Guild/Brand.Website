@@ -1,16 +1,29 @@
 import { revalidateTag } from 'next/cache';
 import { isValidSecret } from '@/lib/secret';
-import { getContentById, pathTag, underTag } from '@/lib/umbraco';
+import { dictionaryTag, getContentById, pathTag, underTag } from '@/lib/umbraco';
 
 // Mirrors Brand.Core RevalidationRequest. changeTypes is Umbraco's TreeChangeTypes as text.
-type Body = { kind?: string; items?: { key: string; changeTypes: string }[] };
+type Body = { kind?: string; items?: { key: string; changeTypes: string }[]; keys?: string[] };
 
 const guid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const allContent = ['content', 'site'];
 
+// Every dotted prefix of a changed key is a namespace that may list it:
+// Common.Menu.Open expires Common, Common.Menu and Common.Menu.Open.
+function dictionaryTags(keys: string[]): string[] {
+  const valid = keys.every((k) => typeof k === 'string' && k && k.length < 200);
+  if (!keys.length || keys.length > 50 || !valid) return ['dictionary'];
+  const tags = new Set<string>();
+  for (const key of keys) {
+    const parts = key.split('.');
+    parts.forEach((_, i) => tags.add(dictionaryTag(parts.slice(0, i + 1).join('.'))));
+  }
+  return [...tags];
+}
+
 // Turns a change into the cache tags to expire. Anything unclear expires more, never less.
 async function tagsFor(body: Body | null): Promise<string[]> {
-  if (body?.kind === 'dictionary') return ['dictionary'];
+  if (body?.kind === 'dictionary') return dictionaryTags(body.keys ?? []);
   // Media URLs and logos are embedded in pages and in /api/site.
   if (body?.kind === 'media') return allContent;
   if (body?.kind !== 'content') return ['umbraco'];

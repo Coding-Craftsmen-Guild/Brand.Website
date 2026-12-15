@@ -52,11 +52,12 @@ Browser ──► site (Next.js, apps/web, :3000)
 ### Caching and revalidation
 
 - Umbraco data is cached by Next's data cache for 300 s and tagged `umbraco`.
-- On every Umbraco **save, publish, unpublish, move, sort or delete** of content, media or dictionary items, [RevalidateOnCacheRefreshHandler](Brand.Core/Notifications/RevalidateOnCacheRefreshHandler.cs) calls [RevalidationService](Brand.Core/Services/RevalidationService.cs), which POSTs to `Headless:RevalidateUrl` (Next's [/api/revalidate](apps/web/src/app/api/revalidate/route.ts)) with the `x-revalidate-secret` header and a body naming what changed (`{ kind, items: [{ key, changeTypes }] }`). The POST runs in the background so a slow Next never blocks a save. The handler runs on cache-refresher notifications, i.e. after Umbraco's own published cache is updated, so Next never refetches stale data.
-- Next expires only the tags the change touched ([route.ts](apps/web/src/app/api/revalidate/route.ts)). Every fetch in `lib/umbraco.ts` carries `umbraco` plus its kind (`content`, `site`, `dictionary`, `redirects`); a page lookup also carries `path:/a/b` and one `under:/a` per ancestor; the sitemap list carries `pages`.
+- On every Umbraco **save, publish, unpublish, move, sort or delete** of content, media or dictionary items, [RevalidateOnCacheRefreshHandler](Brand.Core/Notifications/RevalidateOnCacheRefreshHandler.cs) calls [RevalidationService](Brand.Core/Services/RevalidationService.cs), which POSTs to `Headless:RevalidateUrl` (Next's [/api/revalidate](apps/web/src/app/api/revalidate/route.ts)) with the `x-revalidate-secret` header and a body naming what changed (`{ kind, items: [{ key, changeTypes }] }`, or `{ kind: "dictionary", keys: ["Common.ReadMore"] }`). The POST runs in the background so a slow Next never blocks a save. Content and media use cache-refresher notifications, i.e. after Umbraco's own published cache is updated, so Next never refetches stale data. Dictionary uses the item saved/deleted/moved notifications, which carry the dotted key (its refresher only carries an int id).
+- Next expires only the tags the change touched ([route.ts](apps/web/src/app/api/revalidate/route.ts)). Every fetch in `lib/umbraco.ts` carries `umbraco` plus its kind (`content`, `site`, `dictionary`, `redirects`); a page lookup also carries `path:/a/b` and one `under:/a` per ancestor; a dictionary namespace carries `dictionary:<ns>` (lowercase); the sitemap list carries `pages`.
   - Content publish of one node: looks the key up (uncached) and expires `path:<route>` + `site` + `pages`; a branch publish adds `under:<route>`.
   - Delete (`Remove`), unpublish (key no longer resolves), refresh-all, a bad key or more than 50 items: all `content` + `site`.
-  - Media: `content` + `site`. Dictionary: `dictionary`. Unknown body: `umbraco`.
+  - Media: `content` + `site`. Unknown body: `umbraco`.
+  - Dictionary save or delete: `dictionary:<prefix>` for every dotted prefix of each key (`Common.Menu.Open` expires `common`, `common.menu`, `common.menu.open`). A rename, re-parent, move, no keys or more than 50: all `dictionary`.
 - The 300 s timer is the safety net for a missed webhook, the old path of a moved or renamed page, and pages that embed another page through a picker. Seen in dev: a Next dev-server restart right after a publish served the old cache until a republish.
 
 ### Preview
@@ -287,7 +288,7 @@ const t = await getT('Common');
 t('Common.ReadMore'); // a miss returns the key, rendered visibly
 ```
 
-Fetch only the namespaces a page renders; each is cached separately and tagged `dictionary`. Pass strings to client components as props. The root layout loads `Common` for the header.
+Fetch only the namespaces a page renders; each is cached separately and tagged `dictionary` + `dictionary:<ns>`, so editing `Common.ReadMore` refetches only `Common`. Pass strings to client components as props. The root layout loads `Common` for the header.
 
 **Culture.** Every Umbraco call carries `Accept-Language` when a locale is given; `SiteController` falls back to the default language for unknown cultures, and `/api/site` reports the resolved `culture` (used for `<html lang>`). Never hardcode a culture or UI text.
 

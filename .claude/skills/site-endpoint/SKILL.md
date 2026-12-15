@@ -63,7 +63,7 @@ All three read the culture from `Accept-Language` and fall back to the default l
 ## Caching
 
 - Every call goes through `get()` in lib/umbraco.ts, with tags `umbraco` plus the endpoint's tag and `revalidate: 300`.
-- Any Umbraco save, publish, unpublish, move, sort or delete of content, media or dictionary items triggers [RevalidateOnCacheRefreshHandler](../../../Brand.Core/Notifications/RevalidateOnCacheRefreshHandler.cs). The handler POSTs to `/api/revalidate`, and Next expires the `site` tag on any content or media change, `dictionary` on a dictionary change. New fields need no extra cache wiring as long as the fetch goes through `lib/umbraco.ts` with the right tag.
+- Any Umbraco save, publish, unpublish, move, sort or delete of content, media or dictionary items triggers [RevalidateOnCacheRefreshHandler](../../../Brand.Core/Notifications/RevalidateOnCacheRefreshHandler.cs). The handler POSTs to `/api/revalidate`, and Next expires the `site` tag on any content or media change, `dictionary:<ns>` for the namespaces of a changed dictionary key (all `dictionary` on a rename or move). New fields need no extra cache wiring as long as the fetch goes through `lib/umbraco.ts` with the right tag.
 - In draft mode, `get()` skips the cache.
 
 ## Common mistakes

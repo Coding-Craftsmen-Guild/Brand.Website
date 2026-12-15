@@ -7,8 +7,13 @@ namespace Brand.Core.Services;
 // ChangeTypes is Umbraco's TreeChangeTypes flags as text ("RefreshNode", "RefreshBranch", "Remove", ...).
 public sealed record RevalidationItem(Guid Key, string ChangeTypes);
 
-// Kind is "content", "media" or "dictionary".
-public sealed record RevalidationRequest(string Kind, IReadOnlyList<RevalidationItem> Items);
+// Kind is "content", "media" or "dictionary". Content sends Items; dictionary sends Keys
+// (full dotted ItemKeys such as "Common.ReadMore"). Empty means "expire everything of that kind".
+public sealed record RevalidationRequest(
+    string Kind,
+    IReadOnlyList<RevalidationItem> Items,
+    IReadOnlyList<string> Keys = null
+);
 
 public interface IRevalidationService
 {

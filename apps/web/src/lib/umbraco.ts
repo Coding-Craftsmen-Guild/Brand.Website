@@ -91,9 +91,12 @@ export const getSite = async (locale?: string) => {
   );
 };
 
+// Dictionary keys are dotted (Common.ReadMore); the namespace is the parent key.
+export const dictionaryTag = (ns: string) => `dictionary:${ns.toLowerCase()}`;
+
 export const getDictionary = async (ns: string, locale?: string) =>
   (await get<Record<string, string>>(`/api/site/dictionary/${encodeURIComponent(ns)}`, {
-    tags: ['dictionary'],
+    tags: ['dictionary', dictionaryTag(ns)],
     locale,
   })) ?? {};
 
