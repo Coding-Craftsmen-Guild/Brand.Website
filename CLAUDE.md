@@ -57,7 +57,7 @@ Browser ──► site (Next.js, apps/web, :3000)
   - Content publish of one node: looks the key up (uncached) and expires `path:<route>` + `site` + `pages`; a branch publish adds `under:<route>`.
   - Delete (`Remove`), unpublish (key no longer resolves), refresh-all, a bad key or more than 50 items: all `content` + `site`.
   - Media: `content` + `site`. Unknown body: `umbraco`.
-  - Dictionary save or delete: `dictionary:<prefix>` for every dotted prefix of each key (`Common.Menu.Open` expires `common`, `common.menu`, `common.menu.open`). A rename, re-parent, move, no keys or more than 50: all `dictionary`.
+  - Dictionary save: `dictionary:<prefix>` for every dotted prefix of each key (`Common.Menu.Open` expires `common`, `common.menu`, `common.menu.open`). A delete, rename, re-parent, move, no keys or more than 50: all `dictionary`.
 - The 300 s timer is the safety net for a missed webhook, the old path of a moved or renamed page, and pages that embed another page through a picker. Seen in dev: a Next dev-server restart right after a publish served the old cache until a republish.
 
 ### Preview

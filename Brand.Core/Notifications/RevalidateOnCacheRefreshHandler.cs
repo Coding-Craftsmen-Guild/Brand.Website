@@ -50,8 +50,8 @@ public sealed class RevalidateOnCacheRefreshHandler(IRevalidationService revalid
                 : notification.SavedEntities
         );
 
-    public void Handle(DictionaryItemDeletedNotification notification) =>
-        RevalidateDictionary(notification.DeletedEntities);
+    // A delete takes descendants with it, and their deeper namespace tags aren't prefixes of the deleted key.
+    public void Handle(DictionaryItemDeletedNotification notification) => RevalidateDictionary([]);
 
     public void Handle(DictionaryItemMovedNotification notification) => RevalidateDictionary([]);
 
