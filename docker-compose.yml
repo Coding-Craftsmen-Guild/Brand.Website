@@ -26,16 +26,20 @@ services:
   #   cloud-cli healthcheck   * * * * *     (every minute)
   #
   # Both report to Slack and exit non-zero on failure, so Coolify's scheduled-task alerting
-  # fires as well. Secrets (Azure, Slack) and SITE_URL come from Coolify env vars — never commit them.
+  # fires as well. Secrets (Azure, Slack, PORTAL_AGENT_TOKEN) and SITE_URL come from Coolify env vars — never commit them.
   cloud-cli:
-    image: 'ghcr.io/coding-craftsmen-guild/cloud-cli:latest'
-    command: ['idle']
+    image: 'ghcr.io/coding-craftsmen-guild/cloud-cli:sha-84150aa'
+    # Starts as root only to chown the backup sources to app (1654), then drops to 1654 for every command.
+    user: '0:0'
+    command: ['run']
     environment:
       Project__Name: brand              # -> archives land under projects/brand/
       Project__Environment: production
 
       Storage__ConnectionString: ${AZURE_STORAGE_CONNECTION_STRING}
-      Storage__Container: coolify-backups
+      # Set per app in Coolify (env BACKUP_CONTAINER), so the name survives a clone or a move to another server.
+      Storage__Container: ${BACKUP_CONTAINER}
+      Storage__CreateContainerIfMissing: 'false'
       Storage__BaseFolder: projects
 
       # Each Name is a top-level folder inside the run's zip.
@@ -58,9 +62,14 @@ services:
       HealthCheck__Targets__0__Name: public-site
       HealthCheck__Targets__0__Url: ${SITE_URL}
       HealthCheck__Targets__0__ExpectedStatus: '200'
+
+      # Without Portal__Url, `run` only idles. The token is shown once when the agent is registered.
+      Portal__Url: https://portal.cloud.ccguild.net
+      Portal__Token: ${PORTAL_AGENT_TOKEN}
     volumes:
       # The same named volumes `web` mounts, seen from the backup side.
-      - 'umbraco-media:/backup/media:ro'
+      # rw so a restore from the portal can write the files back.
+      - 'umbraco-media:/backup/media:rw'
       # rw is REQUIRED, not an oversight: SQLite is in WAL mode and the online-backup API
       # must create/read the -wal/-shm sidecars, which needs a writable directory.
       - 'umbraco-data:/backup/data:rw'
