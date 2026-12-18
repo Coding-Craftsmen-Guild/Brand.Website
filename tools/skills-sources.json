@@ -47,7 +47,7 @@
   "lock": {
     "dotnet/skills": {
       "ref": "main",
-      "commit": "39efde2d4369230af3e5f430c8c65d79e5287ea9",
+      "commit": "fba1556753d1beaf23c7469eed70719bdf4cc639",
       "files": {
         "plugins/dotnet-template-engine/agents/template-engine.agent.md": {
           "blob": "9fcbd905c350b4863b3984a8350edb5d36e19ae2",
@@ -162,7 +162,7 @@
           "target": ".claude/skills/dotnet/msbuild/references/eval-performance.md"
         },
         "plugins/dotnet/skills/msbuild/references/extension-points.md": {
-          "blob": "307fa8c992764d35b314b2695595889c252def3d",
+          "blob": "d65e08274abfc3083dee13cb759e60469473a215",
           "target": ".claude/skills/dotnet/msbuild/references/extension-points.md"
         },
         "plugins/dotnet/skills/msbuild/references/incremental-build.md": {
@@ -174,7 +174,7 @@
           "target": ".claude/skills/dotnet/msbuild/references/incremental-repair.md"
         },
         "plugins/dotnet/skills/msbuild/references/msbuild-antipatterns.md": {
-          "blob": "70a92bcd4621b2a7888045cd376d9576007ec4af",
+          "blob": "0ffdc3360d056b28a6d697abedb74c875d9ad1d7",
           "target": ".claude/skills/dotnet/msbuild/references/msbuild-antipatterns.md"
         },
         "plugins/dotnet/skills/msbuild/references/scratch-copy-verification.md": {
