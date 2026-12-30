@@ -1,0 +1,31 @@
+@model Brand.Core.Compositions.Analytics.AnalyticsViewModel
+@using Brand.Core.Components.UI.Button
+
+@*
+    The cookie bar, and through it the only way Google Analytics ever loads: analytics.ts
+    adds gtag.js after "Accept" and not before. Hidden until the script knows the visitor
+    has not answered yet, and fixed, so showing it moves nothing on the page.
+
+    Both answers carry the same button on purpose. A quieter "Decline" is what regulators
+    read as steering, and consent collected that way does not count.
+*@
+
+@if (Model.IsConfigured)
+{
+    <div hidden
+         data-component="analytics"
+         data-measurement-id="@Model.MeasurementId"
+         role="region" aria-label="@Html.Tr("Consent.Settings")" tabindex="-1"
+         class="fixed z-70 left-4 right-4 bottom-4 md:right-auto md:max-w-md rounded-lg border border-brand-200 bg-white p-5 text-sm leading-relaxed text-gray-900 shadow-lg">
+        <p>
+            @Html.T("Consent.Text")
+            <a href="@Model.PrivacyUrl" class="text-brand-700 underline underline-offset-3">@Model.PrivacyLabel</a>
+        </p>
+        <div class="pt-4 flex gap-3">
+            <button type="button" data-consent="denied"
+                    class="@Html.Cn(ButtonVariants.Base, ButtonVariants.Variant("primary"), ButtonVariants.Size("sm"), "flex-1")">@Html.T("Consent.Decline")</button>
+            <button type="button" data-consent="granted"
+                    class="@Html.Cn(ButtonVariants.Base, ButtonVariants.Variant("primary"), ButtonVariants.Size("sm"), "flex-1")">@Html.T("Consent.Accept")</button>
+        </div>
+    </div>
+}

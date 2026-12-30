@@ -9,5 +9,15 @@
     {
         <span class="italic text-brand-400">no logo set</span>
     }
+    @if (Model.Privacy is not null)
+    {
+        <span class="flex gap-4">
+            <a href="@Model.Privacy.Url" class="underline underline-offset-3">@Model.Privacy.Name</a>
+            @if (Model.HasCookieSettings)
+            {
+                <button type="button" data-consent-open class="underline underline-offset-3 cursor-pointer">@Html.T("Consent.Settings")</button>
+            }
+        </span>
+    }
     <span>&copy; @DateTime.UtcNow.Year</span>
 </footer>

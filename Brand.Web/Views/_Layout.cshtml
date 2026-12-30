@@ -21,6 +21,9 @@
     </main>
 
     @await Component.InvokeAsync("Footer")
+
+    @* The cookie bar. Google Analytics loads only after it is accepted. *@
+    @await Component.InvokeAsync("Analytics")
     <render-script position="BodyBottom"></render-script>
 </body>
 

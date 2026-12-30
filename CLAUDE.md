@@ -86,6 +86,14 @@ Client-side build is Vite-driven, owned entirely by [Brand.Web/](Brand.Web/). Ou
 - Path aliases: `@/...` → `Brand.Web/Client/`, `@views/...` → `Brand.Web/Views/`.
 - New design tokens go in [Brand.Web/Client/tokens/tokens.scss](Brand.Web/Client/tokens/tokens.scss) via Tailwind v4's `@theme` directive (`--color-*`, `--font-*`, `--radius-*`). SCSS passes `@theme` through untouched, so Tailwind still reads it.
 
+### Analytics and cookie consent
+
+- **Nothing that measures or tracks visitors loads before they accept.** The [Analytics](Brand.Web/Views/Shared/Components/Analytics/) composition is the cookie bar and the only place Google Analytics loads: [analytics.ts](Brand.Web/Views/Shared/Components/Analytics/analytics.ts) adds `gtag.js` after "Accept". Never put a tracking script in `_Layout.cshtml` or a `<render-script>` slot; a new tracker goes through the same check in `analytics.ts`, and the bar text and the policy have to name it.
+- **Never use Partytown** (`@builder.io/partytown`). It triggers Chrome's Fenced Frame deprecation warning, which on a production site alone cost 18–19 Lighthouse Best Practices points. It also does nothing about consent. Loading after consent already keeps the first visit free of third-party scripts.
+- **"Accept" and "Decline" keep the same button style**, the answer can be changed from the footer ("Cookie settings"), and withdrawing it removes the `_ga*` cookies. These are consent requirements, not design choices.
+- The bar shows only when Global Settings has both a **Google Analytics Id** and a **Privacy Page** that is published in the visitor's language. The template ships neither, so a new site has to write its own policy and pick it there.
+- The bar text lives in `Brand.Core/Compositions/Analytics/Dictionary/`; add a `<Translation>` per language.
+
 ### Adding dependencies
 
 ```
